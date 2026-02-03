@@ -38,22 +38,22 @@ const ReportHeader = ({
                         className="group flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-white transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        <span className="hidden sm:inline font-display">{mapName ? "Back to Intel" : "New Operation"}</span>
+                        <span className="hidden sm:inline font-mono">DASHBOARD</span>
                     </button>
 
-                    <div className="h-8 w-0.5 bg-white/10 hidden sm:block" />
+                    <div className="h-8 w-px bg-white/10 hidden sm:block" />
 
                     <div>
                         <div className="flex items-baseline gap-3">
-                            <h1 className="text-3xl font-black italic uppercase tracking-tighter text-white leading-none font-display">
+                            <h1 className="text-3xl font-bold tracking-tighter text-white leading-none font-header uppercase">
                                 {teamName}
                             </h1>
-                            <span className="text-xl font-bold text-tactical-red uppercase tracking-tight">
-                                // {reportType} {mapName && <span className="text-tactical-cyan">/ {mapName}</span>}
+                            <span className="text-xl font-bold text-accent uppercase tracking-tight font-header opacity-80">
+                                // {reportType} {mapName && <span className="text-primary">/ {mapName}</span>}
                             </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] font-mono text-gray-400 mt-1 uppercase tracking-wider">
-                            <Calendar className="w-3 h-3" />
+                        <div className="flex items-center gap-2 text-[10px] font-mono text-gray-500 mt-1 uppercase tracking-wider">
+                            <Calendar className="w-3 h-3 text-primary" />
                             {isLoading ? 'ESTABLISHING UPLINK...' : `GENERATED: ${timestamp}`}
                         </div>
                     </div>

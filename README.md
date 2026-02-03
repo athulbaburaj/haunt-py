@@ -81,6 +81,10 @@ valorant-scout/
 | `/api/scout` | POST | Generate scouting report |
 | `/health` | GET | Health check endpoint |
 
+## 👨‍💻 About Me
+
+This project is an open-source initiative to provide advanced analytics for Valorant teams.
+
 ## 📝 License
 
-MIT License
+This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.

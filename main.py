@@ -332,12 +332,22 @@ def generate_report_stream(team_name: str, num_matches: int, target_map: str = N
                 counter_gen.load_analysis(strategy_results, player_results, comp_results)
                 counter_results = counter_gen.generate()
                 
+                # True AI Analysis (Streaming)
+                from backend.analysis.insight_generator import InsightGenerator
+                insight_gen = InsightGenerator(team_name)
+                ai_results = insight_gen.generate_comprehensive_analysis(strategy_results)
+                
                 analysis_data = {
                     'strategy': strategy_results,
                     'players': player_results,
                     'compositions': comp_results,
                     'counters': counter_results,
+                    'ai_analysis': ai_results, # New Field
+                    'insights': ai_results.get('tactical_insights', []) # Explicit field
                 }
+                
+                # Backfill strategy summary for old components
+                analysis_data['strategy']['executive_summary'] = ai_results.get('executive_summary', 'AI Unavailable')
                 
                 # Log data structure for debugging
                 log_data_structure(analysis_data, team_name)
@@ -518,6 +528,9 @@ def veto_simulation():
     API endpoint to simulate veto phase and predict outcomes.
     """
     data = request.get_json()
+    if not data:
+        return jsonify({'error': 'Invalid JSON body'}), 400
+        
     team_name = data.get('team_name', '')
     opponent_ban = data.get('opponent_ban')
     our_ban = data.get('our_ban')
@@ -543,12 +556,29 @@ def veto_simulation():
             veto_analyzer.load_matches(matches)
             simulation_results = veto_analyzer.simulate_veto(opponent_ban, our_ban, match_format)
             
+            # Add AI Prediction to Veto Page
+            from backend.analysis.insight_generator import InsightGenerator
+            # Use basic matches stats for now as proxy for strategy data
+            # Ideally we'd run full strategy analysis here, but for speed we'll just parse basic stats
+            # Or simpler: Just run basic strategy analysis to feed the AI
+            strategy_analyzer = StrategyAnalyzer(team_name)
+            strategy_analyzer.load_matches(matches)
+            stats = strategy_analyzer.analyze()
+            
+            insight_gen = InsightGenerator(team_name)
+            ai_results = insight_gen.generate_comprehensive_analysis(stats)
+
             return jsonify({
                 'status': 'success',
-                'simulation': simulation_results
+                'simulation': simulation_results,
+                'ai_analysis': ai_results,
+                'executive_summary': ai_results.get('executive_summary')
             })
     except Exception as e:
         logger.error(f"Veto Simulation Error: {e}")
+        # Message to user
+        if "rate limit" in str(e).lower() or "ENHANCE_YOUR_CALM" in str(e):
+             return jsonify({'error': "System Overload (Rate Limit). waiting for cool-down..."}), 429
         return jsonify({'error': f"Veto simulation failed: {str(e)}"}), 500
 
 
@@ -621,12 +651,24 @@ def generate_report():
             counter_gen.load_analysis(strategy_results, player_results, comp_results)
             counter_results = counter_gen.generate()
             
+            # Load analysis using StrategyAnalyzer
             analysis_data = {
                 'strategy': strategy_results,
                 'players': player_results,
                 'compositions': comp_results,
                 'counters': counter_results,
             }
+            
+            # True AI Analysis
+            from backend.analysis.insight_generator import InsightGenerator
+            insight_gen = InsightGenerator(team_name)
+            ai_results = insight_gen.generate_comprehensive_analysis(strategy_results) # Use strategy_results as input
+            analysis_data['ai_analysis'] = ai_results
+            
+            # Backward compatibility for existing UI
+            analysis_data['strategy']['executive_summary'] = ai_results.get('executive_summary', 'AI Unavailable')
+            analysis_data['insights'] = ai_results.get('tactical_insights', [])
+
             
             # Log data structure for debugging
             log_data_structure(analysis_data, team_name)
@@ -798,6 +840,14 @@ def generate_report_post():
                 insight_gen = InsightGenerator(team_name)
                 insights = insight_gen.generate_insights(strategy_results)
                 strategy_results['insights'] = insights
+                
+                # Generate Executive Summary (LLM)
+                try:
+                    summary = insight_gen.generate_executive_summary(strategy_results)
+                    strategy_results['executive_summary'] = summary
+                except Exception as e:
+                    logger.warning(f"Failed to generate executive summary: {e}")
+                    strategy_results['executive_summary'] = "Analysis unavailable."
 
                 analysis_data = {
                     'strategy': strategy_results,
@@ -988,15 +1038,36 @@ def get_veto_data():
         if not matches:
              return jsonify({'error': f"No matches found for team '{team_name}'"}), 404
             
-        # Analyze
-        analyzer = VetoAnalyzer(team_name)
-        analyzer.load_matches(matches)
-        result = analyzer.analyze()
+        # Analyze Veto
+        veto_analyzer = VetoAnalyzer(team_name)
+        veto_analyzer.load_matches(matches)
+        result = veto_analyzer.analyze()
+        
+        # --- AI Analysis Integration ---
+        try:
+            # We need standard strategy analysis to feed the AI
+            strategy_analyzer = StrategyAnalyzer(team_name)
+            strategy_analyzer.load_matches(matches)
+            strategy_results = strategy_analyzer.analyze()
+            
+            from backend.analysis.insight_generator import InsightGenerator
+            insight_gen = InsightGenerator(team_name)
+            # Use the new comprehensive analysis
+            ai_results = insight_gen.generate_comprehensive_analysis(strategy_results)
+            
+            result['ai_analysis'] = ai_results
+            result['executive_summary'] = ai_results.get('executive_summary', "Analysis unavailable")
+            
+        except Exception as ai_error:
+            logger.warning(f"AI Analysis failed for Veto Data: {ai_error}")
+            result['executive_summary'] = "AI Intelligence Offline."
         
         return jsonify(result)
         
     except Exception as e:
         logger.error(f"Error generating veto data: {str(e)}")
+        if "rate limit" in str(e).lower() or "ENHANCE_YOUR_CALM" in str(e):
+             return jsonify({'error': "System Overload (Rate Limit). Please wait 60s."}), 429
         return jsonify({'error': f"Veto data generation failed: {str(e)}"}), 500
 
 

@@ -12,6 +12,8 @@ import { SectionCard } from '../components/ui/SectionCard';
 import { InfoBox } from '../components/ui/InfoBox';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import TacticalLoader from '../components/ui/TacticalLoader';
+import ExecutiveSummary from '../components/report/ExecutiveSummary';
+import AIPrediction from '../components/report/AIPrediction';
 
 // --- Custom Hook for Data Fetching ---
 // (Kept same logic, just moved to cleaner internal structure)
@@ -104,11 +106,7 @@ const Report = () => {
     // Loading State
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-tactical-dark flex flex-col font-sans relative">
-                <div className="tactical-bg">
-                    <div className="grid-overlay"></div>
-                    <div className="hex-particle hex-2"></div>
-                </div>
+            <div className="min-h-screen bg-haunt-black flex flex-col font-sans relative">
                 <ReportHeader teamName={teamName} reportType="MATCH PREP" mapName={mapName} isLoading={true} />
                 <div className="flex-grow flex flex-col items-center justify-center p-8 text-center space-y-8 relative z-10 w-full">
                     <TacticalLoader text={statusMessage || "ESTABLISHING UPLINK"} />
@@ -121,7 +119,7 @@ const Report = () => {
     // Error State
     if (error) {
         return (
-            <div className="min-h-screen bg-background flex flex-col font-sans">
+            <div className="min-h-screen bg-haunt-black flex flex-col font-sans">
                 <ReportHeader teamName={teamName} reportType="MATCH PREP" mapName={mapName} />
                 <div className="flex-grow flex flex-col items-center justify-center p-4">
                     <InfoBox type="danger" title="Mission Aborted" className="max-w-md w-full">
@@ -148,11 +146,11 @@ const Report = () => {
     const uniqueComps = data?.compositions?.unique_compositions || 0;
 
     return (
-        <div className="min-h-screen bg-tactical-dark text-white font-sans pb-20 relative overflow-hidden">
-            <div className="tactical-bg">
-                <div className="grid-overlay"></div>
-                <div className="hex-particle hex-1"></div>
-                <div className="hex-particle hex-3"></div>
+        <div className="min-h-screen bg-haunt-black text-white font-sans pb-20 relative overflow-hidden">
+            {/* Ambient Background */}
+            <div className="fixed inset-0 pointer-events-none">
+                <div className="absolute top-20 right-20 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-pulse-glow"></div>
+                <div className="absolute bottom-20 left-20 w-64 h-64 bg-accent/5 rounded-full blur-3xl" style={{ animationDelay: '2s' }}></div>
             </div>
             <ReportHeader
                 teamName={teamName}
@@ -163,6 +161,15 @@ const Report = () => {
             />
 
             <main className="container mx-auto px-4 py-8 space-y-8">
+
+                {/* 0. Executive Summary (AI) - Removed */}
+                {/* <ExecutiveSummary
+                    summary={data?.strategy?.executive_summary}
+                    loading={isLoading && progress > 50 && !data}
+                /> */}
+
+                {/* 0.5 AI Prediction - Removed per user request */}
+                {/* <AIPrediction prediction={data?.ai_analysis?.prediction} /> */}
 
                 {/* 1. Summary Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -194,13 +201,23 @@ const Report = () => {
 
                 {/* 2. Executive Summary / Alerts */}
                 {/* This is a placeholder for where high-level AI insights would go */}
+                {/* 2. AI Tactical Insights */}
                 <div className="grid md:grid-cols-2 gap-4">
-                    <InfoBox type="warning" title="Anti-Strat Alert" className="bg-secondary/40">
-                        High tendency to execute fast B splits on pistol rounds. Recommend heavy sentinel setup on B site.
-                    </InfoBox>
-                    <InfoBox type="exploit" title="Tactical Exploit" className="bg-secondary/40">
-                        Vulnerable to early mid aggression. Their default play leaves Mid Market exposed 70% of rounds.
-                    </InfoBox>
+                    {(data?.insights || []).length > 0 ? (
+                        data.insights.map((insight, idx) => (
+                            <InfoBox
+                                key={idx}
+                                type={insight.type === 'risk' ? 'danger' : insight.type === 'opportunity' ? 'success' : 'warning'}
+                                title={insight.title}
+                                className="bg-haunt-charcoal/50 border border-white/5"
+                            >
+                                {insight.text}
+                            </InfoBox>
+                        ))
+                    ) : (
+                        /* Fallback/Loading State or Empty */
+                        null
+                    )}
                 </div>
 
                 {/* 3. Detailed Report Content */}

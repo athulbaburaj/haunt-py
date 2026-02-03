@@ -3,6 +3,7 @@ import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { Target, Users, Trophy, MapIcon, ArrowRight, Shield } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import TacticalLoader from '../components/ui/TacticalLoader';
+import ExecutiveSummary from '../components/report/ExecutiveSummary';
 
 // --- Shared Components ---
 import ReportHeader from '../components/report/ReportHeader';
@@ -12,23 +13,24 @@ import { SectionCard } from '../components/ui/SectionCard';
 import { InfoBox } from '../components/ui/InfoBox';
 
 // --- Local Sub-Components ---
+import AIPrediction from '../components/report/AIPrediction';
 
 const StrategyCard = ({ type, map, winRate, record, reason, confidence }) => {
     const isBan = type === 'BAN';
     return (
-        <div className={`tactical-card p-6 h-full flex flex-col ${isBan
-            ? 'border-tactical-red/40 bg-gradient-to-br from-tactical-red/10 to-transparent'
-            : 'border-tactical-cyan/40 bg-gradient-to-br from-tactical-cyan/10 to-transparent'
+        <div className={`tactical-card p-6 h-full flex flex-col border border-white/5 bg-haunt-charcoal/50 ${isBan
+            ? 'shadow-[0_0_20px_rgba(79,70,229,0.1)] hover:border-accent/50' // Purple for Ban
+            : 'shadow-[0_0_20px_rgba(0,240,255,0.1)] hover:border-primary/50' // Teal for Pick
             }`}>
             <div className="flex justify-between items-start mb-4">
                 <div>
-                    <div className={`text-xs font-bold uppercase tracking-[0.2em] mb-1 ${isBan ? 'text-tactical-red' : 'text-tactical-cyan'}`}>
+                    <div className={`text-xs font-bold uppercase tracking-[0.2em] mb-1 ${isBan ? 'text-accent' : 'text-primary'}`}>
                         {type} Priority #1
                     </div>
-                    <h3 className="text-4xl font-black italic tracking-tighter uppercase text-white font-display">{map}</h3>
+                    <h3 className="text-4xl font-black italic tracking-tighter uppercase text-white font-header">{map}</h3>
                 </div>
                 <div className="text-right">
-                    <div className={`text-3xl font-bold font-display ${winRate > 50 ? 'text-tactical-cyan' : 'text-tactical-red'}`}>
+                    <div className={`text-3xl font-bold font-header ${winRate > 50 ? 'text-primary' : 'text-accent'}`}>
                         {winRate}% WR
                     </div>
                     <div className="text-xs font-mono text-gray-400">{record}</div>
@@ -41,7 +43,7 @@ const StrategyCard = ({ type, map, winRate, record, reason, confidence }) => {
                 Algorithm Confidence
                 <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className={`w-1.5 h-1.5 ${i <= confidence ? (isBan ? 'bg-tactical-red' : 'bg-tactical-cyan') : 'bg-gray-800'}`}
+                        <div key={i} className={`w-1.5 h-1.5 ${i <= confidence ? (isBan ? 'bg-accent' : 'bg-primary') : 'bg-gray-800'}`}
                             style={{ clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)' }}
                         />
                     ))}
@@ -56,7 +58,7 @@ const MapPerformanceTable = ({ maps, teamName }) => {
         <div className="tactical-card p-0 overflow-hidden">
             <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                    <tr className="border-b border-white/5 bg-black/40 text-gray-500 font-display uppercase text-xs tracking-wider">
+                    <tr className="border-b border-white/5 bg-haunt-charcoal text-gray-500 font-mono uppercase text-xs tracking-wider">
                         <th className="p-4 font-bold border-r border-white/5">Map</th>
                         <th className="p-4 font-bold text-center border-r border-white/5">Matches</th>
                         <th className="p-4 font-bold text-center border-r border-white/5">Win Rate</th>
@@ -68,16 +70,16 @@ const MapPerformanceTable = ({ maps, teamName }) => {
                     {maps.map((map) => (
                         <tr key={map.name} className="hover:bg-white/5 transition-colors group">
                             <td className="p-4 border-r border-white/5 relative">
-                                <span className="font-bold text-white text-lg italic uppercase font-display block group-hover:translate-x-2 transition-transform duration-300 relative z-10">{map.name}</span>
-                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-tactical-red opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <span className="font-bold text-white text-lg  uppercase font-header block group-hover:translate-x-2 transition-transform duration-300 relative z-10">{map.name}</span>
+                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-accent opacity-0 group-hover:opacity-100 transition-opacity" />
                                 <div className="text-[10px] text-gray-500 md:hidden mt-1 font-mono uppercase">{map.wins}W - {map.losses}L</div>
                             </td>
                             <td className="p-4 text-gray-300 font-mono text-center border-r border-white/5 font-bold text-lg">{map.matches}</td>
                             <td className="p-4 text-center border-r border-white/5">
                                 <div className="inline-flex flex-col items-center w-full">
-                                    <span className={`font-bold font-display text-lg ${map.winRate >= 50 ? 'text-tactical-cyan' : 'text-tactical-red'}`}>{map.winRate}%</span>
+                                    <span className={`font-bold font-header text-lg ${map.winRate >= 50 ? 'text-primary' : 'text-accent'}`}>{map.winRate}%</span>
                                     <div className="h-1.5 w-full bg-gray-800 relative overflow-hidden" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' }}>
-                                        <div className={`h-full ${map.winRate >= 50 ? 'bg-tactical-cyan' : 'bg-tactical-red'}`} style={{ width: `${map.winRate}%` }} />
+                                        <div className={`h-full ${map.winRate >= 50 ? 'bg-primary' : 'bg-accent'}`} style={{ width: `${map.winRate}%` }} />
                                     </div>
                                 </div>
                             </td>
@@ -85,7 +87,7 @@ const MapPerformanceTable = ({ maps, teamName }) => {
                                 <div className="flex gap-1">
                                     {map.form.map((res, i) => (
                                         <div key={i}
-                                            className={`w-6 h-6 flex items-center justify-center text-[10px] font-bold font-display ${res === 'W' ? 'bg-tactical-cyan/20 text-tactical-cyan border border-tactical-cyan/30' : 'bg-tactical-red/20 text-tactical-red border border-tactical-red/30'}`}
+                                            className={`w-6 h-6 flex items-center justify-center text-[10px] font-bold font-header ${res === 'W' ? 'bg-primary/20 text-primary border border-primary/30' : 'bg-accent/20 text-accent border border-accent/30'}`}
                                             style={{ clipPath: 'polygon(20% 0%, 100% 0, 100% 100%, 0 100%, 0 20%)' }}
                                         >
                                             {res}
@@ -95,7 +97,7 @@ const MapPerformanceTable = ({ maps, teamName }) => {
                             </td>
                             <td className="p-4 text-right">
                                 <Link to={`/report/match/${encodeURIComponent(teamName)}/${encodeURIComponent(map.name)}`}>
-                                    <Button size="xs" variant="ghost" className="opacity-50 group-hover:opacity-100 group-hover:text-tactical-cyan transition-all">
+                                    <Button size="xs" variant="ghost" className="opacity-50 group-hover:opacity-100 group-hover:text-primary transition-all">
                                         ANALYZE <ArrowRight className="ml-1 w-3 h-3" />
                                     </Button>
                                 </Link>
@@ -125,26 +127,18 @@ const VetoReport = () => {
             setLoading(true);
             setError(null);
 
-            const cacheKey = `veto_data_${encodeURIComponent(teamName)}_${numMatches}`;
-            const cached = sessionStorage.getItem(cacheKey);
+            // Disable Caching to ensure fresh AI data
+            // const cacheKey = `veto_data_${encodeURIComponent(teamName)}_${numMatches}`;
+            // const cached = sessionStorage.getItem(cacheKey);
 
-            if (cached) {
-                try {
-                    setReportData(JSON.parse(cached));
-                    setLoading(false);
-                    return;
-                } catch (e) {
-                    console.error("Cache parse error", e);
-                    sessionStorage.removeItem(cacheKey);
-                }
-            }
+            // if (cached) { ... }
 
             try {
                 const response = await fetch(`/api/veto-data?team=${encodeURIComponent(teamName)}&matches=${numMatches}`);
                 if (!response.ok) throw new Error('Failed to fetch veto data');
                 const data = await response.json();
                 setReportData(data);
-                sessionStorage.setItem(cacheKey, JSON.stringify(data));
+                // sessionStorage.setItem(cacheKey, JSON.stringify(data));
             } catch (err) {
                 console.error("Error fetching veto data:", err);
                 setError(err.message);
@@ -158,12 +152,7 @@ const VetoReport = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-tactical-dark flex flex-col relative overflow-hidden">
-                <div className="tactical-bg">
-                    <div className="grid-overlay"></div>
-                    <div className="hex-particle hex-1"></div>
-                    <div className="hex-particle hex-3"></div>
-                </div>
+            <div className="min-h-screen bg-haunt-black flex flex-col relative overflow-hidden">
                 <ReportHeader teamName={teamName} reportType="VETO ANALYSIS" isLoading={true} />
                 <div className="flex-grow flex items-center justify-center relative z-10">
                     <TacticalLoader text={`SCANNING ${teamName}`} />
@@ -174,7 +163,7 @@ const VetoReport = () => {
 
     if (error || !reportData) {
         return (
-            <div className="min-h-screen bg-background flex flex-col">
+            <div className="min-h-screen bg-haunt-black flex flex-col">
                 <ReportHeader teamName={teamName} reportType="VETO ANALYSIS" />
                 <div className="flex-grow flex items-center justify-center p-4">
                     <InfoBox type="danger" title="Mission Failed" className="max-w-md">
@@ -191,11 +180,9 @@ const VetoReport = () => {
     const winRate = reportData?.winRate || 0;
 
     return (
-        <div className="min-h-screen bg-tactical-dark text-white font-sans pb-20 relative overflow-hidden">
-            <div className="tactical-bg">
-                <div className="grid-overlay"></div>
-                <div className="hex-particle hex-1"></div>
-                <div className="hex-particle hex-2"></div>
+        <div className="min-h-screen bg-haunt-black text-white font-sans pb-20 relative overflow-hidden">
+            <div className="fixed inset-0 pointer-events-none">
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] opacity-50"></div>
             </div>
             <ReportHeader
                 teamName={teamName}
@@ -205,6 +192,15 @@ const VetoReport = () => {
             />
 
             <div className="container mx-auto px-4 py-8 space-y-8">
+
+                {/* Executive Summary Removed per user request */}
+                {/* <ExecutiveSummary
+                    summary={reportData?.executive_summary}
+                    loading={loading}
+                /> */}
+
+                {/* 0.5 AI Prediction Removed per user request */}
+                {/* <AIPrediction prediction={reportData?.ai_analysis?.prediction} /> */}
 
                 {/* 1. Summary Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

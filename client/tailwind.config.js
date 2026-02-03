@@ -9,28 +9,38 @@ export default {
         extend: {
             colors: {
                 primary: {
-                    DEFAULT: '#FF4655', // Valorant Red
-                    hover: '#e63e4c',
+                    DEFAULT: '#00F0FF', // Nightmare Teal
+                    hover: '#00C2CC',
                 },
                 secondary: {
-                    DEFAULT: '#0F1923', // Valorant Dark Blue
-                    lighter: '#1f2b36',
+                    DEFAULT: '#1A1F2E', // Haunt Charcoal
+                    lighter: '#252B3D',
                 },
                 accent: {
-                    DEFAULT: '#00C7B7', // Cyan
-                    hover: '#00a89b',
+                    DEFAULT: '#4F46E5', // Fear Purple
+                    hover: '#3D36B5',
                 },
-                background: '#0D1117', // Very Dark
-                valorant: { // Keeping for backward compatibility
-                    red: '#FF4655',
-                    dark: '#0F1923',
-                    darker: '#0D1117',
-                    cyan: '#00C7B7',
+                background: '#0F1219', // Deep Black
+                haunt: {
+                    black: '#0F1219',
+                    charcoal: '#1A1F2E',
+                    teal: '#00F0FF',
+                    purple: '#4F46E5',
+                    gold: '#F59E0B',
+                    gray: '#9CA3AF'
+                },
+                // Legacy compat (mapped to new palette to prevent crashes)
+                valorant: {
+                    red: '#4F46E5', // Remapped to Purple
+                    dark: '#1A1F2E',
+                    darker: '#0F1219',
+                    cyan: '#00F0FF',
                 }
             },
             fontFamily: {
                 sans: ['Inter', 'sans-serif'],
-                valorant: ['"Valorant"', 'sans-serif'],
+                mono: ['"JetBrains Mono"', 'monospace'],
+                header: ['Oswald', 'sans-serif'],
             },
             animation: {
                 'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
