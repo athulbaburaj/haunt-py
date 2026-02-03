@@ -1,0 +1,593 @@
+/* --- TACTICAL DESIGN SYSTEM --- */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap');
+
+:root {
+    --tactical-red: #FF4655;
+    --tactical-red-dim: rgba(255, 70, 85, 0.3);
+    --tactical-cyan: #00C7B7;
+    --tactical-cyan-dim: rgba(0, 199, 183, 0.3);
+    --tactical-dark: #0F1923;
+    --tactical-card-bg: linear-gradient(135deg, rgba(26, 31, 46, 0.8) 0%, rgba(13, 17, 23, 0.9) 100%);
+    --font-display: 'Orbitron', sans-serif;
+    --font-body: 'Rajdhani', sans-serif;
+}
+
+body {
+    font-family: var(--font-body);
+    color: #E5E7EB;
+    background-color: var(--tactical-dark);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* --- UTILITY CLASSES --- */
+
+/* 1. Angular Geometry (Clip Path) */
+.tactical-card {
+    clip-path: polygon(0 8px,
+            8px 0,
+            calc(100% - 8px) 0,
+            100% 8px,
+            100% calc(100% - 8px),
+            calc(100% - 8px) 100%,
+            8px 100%,
+            0 calc(100% - 8px));
+    background: var(--tactical-card-bg);
+    border: 1px solid var(--tactical-red-dim);
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tactical-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-top: 2px solid var(--tactical-red);
+    border-left: 2px solid var(--tactical-red);
+}
+
+.tactical-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    border-bottom: 2px solid var(--tactical-red);
+    border-right: 2px solid var(--tactical-red);
+}
+
+/* 2. Interactive Elements */
+.tactical-button {
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    font-family: var(--font-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+/* Primary Button (Red) */
+.tactical-button-primary {
+    background: linear-gradient(135deg, var(--tactical-red) 0%, #D43242 100%);
+    color: white;
+}
+
+.tactical-button-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px var(--tactical-red-dim);
+}
+
+/* Secondary Button (Cyan) */
+.tactical-button-secondary {
+    background: rgba(0, 199, 183, 0.1);
+    border: 1px solid var(--tactical-cyan);
+    color: var(--tactical-cyan);
+}
+
+.tactical-button-secondary:hover {
+    background: rgba(0, 199, 183, 0.2);
+    box-shadow: 0 0 15px var(--tactical-cyan-dim);
+}
+
+/* Shimmer Animation for Buttons */
+.tactical-button::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transform: rotate(45deg);
+    animation: shimmer 3s infinite;
+    pointer-events: none;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+}
+
+/* 3. Glowing Text */
+.tactical-number {
+    font-family: var(--font-display);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--tactical-red) 0%, var(--tactical-cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 5px var(--tactical-red-dim));
+}
+
+/* 4. Background Effects */
+.hex-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background-color: var(--tactical-dark);
+    background-image:
+        repeating-linear-gradient(0deg, var(--tactical-red-dim) 0px, transparent 1px, transparent 40px),
+        repeating-linear-gradient(90deg, var(--tactical-cyan-dim) 0px, transparent 1px, transparent 40px);
+    background-size: 100% 100%;
+    opacity: 0.05;
+    pointer-events: none;
+}
+
+.scan-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg,
+            rgba(255, 70, 85, 0.03) 0px,
+            transparent 1px,
+            transparent 4px,
+            rgba(255, 70, 85, 0.03) 5px);
+    z-index: -1;
+    animation: scan 8s linear infinite;
+}
+
+@keyframes scan {
+    0% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(10%);
+    }
+
+    /* Subtle movement */
+}
+
+/* 5. Loader */
+.tactical-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.loader-hex {
+    width: 60px;
+    height: 60px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: linear-gradient(135deg, var(--tactical-red) 0%, var(--tactical-cyan) 100%);
+    animation: hex-spin 2s linear infinite;
+    box-shadow: 0 0 20px var(--tactical-red-dim);
+}
+
+@keyframes hex-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 6. Headers */
+.tactical-header-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.header-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--tactical-red), transparent);
+    position: relative;
+}
+
+.header-line::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 6px;
+    background: var(--tactical-red);
+    box-shadow: 0 0 10px var(--tactical-red);
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+/* --- HOME PAGE & GLOBAL HUD ELEMENTS --- */
+
+/* Grid Overlay & Backgrounds */
+.tactical-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Note: Keeping global tactical-bg as it's used in Reports, but layout specific styles removed */
+
+/* --- RECOVERED LAYOUT STYLES --- */
+
+.home-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.hero-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    padding: 2rem;
+    gap: 3rem;
+    margin-top: 5vh;
+}
+
+.hero-content {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Subtitle */
+.subtitle-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 1.5rem 0 3rem 0;
+    width: 100%;
+    max-width: 800px;
+}
+
+.subtitle-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+}
+
+.subtitle-text {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    letter-spacing: 0.2em;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Value Props */
+.value-props {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+}
+
+.prop-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.75rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.prop-icon {
+    font-size: 1.25rem;
+}
+
+.prop-text {
+    text-align: left;
+}
+
+.prop-title {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.05em;
+}
+
+.prop-desc {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 0.1rem;
+}
+
+/* Mission Input Container */
+.mission-input {
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+    z-index: 5;
+}
+
+.input-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.input-title {
+    font-size: 1rem;
+    color: var(--tactical-cyan);
+    letter-spacing: 0.2em;
+    font-weight: 700;
+}
+
+.header-accent {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--tactical-cyan), transparent);
+}
+
+/* Input Card */
+.input-card {
+    background: rgba(15, 25, 35, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 2.5rem;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.input-corners .corner {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.input-card:hover .input-corners .corner {
+    border-color: var(--tactical-cyan);
+    width: 12px;
+    height: 12px;
+}
+
+.input-corners .tl {
+    top: -1px;
+    left: -1px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.input-corners .tr {
+    top: -1px;
+    right: -1px;
+    border-left: none;
+    border-bottom: none;
+}
+
+.input-corners .bl {
+    bottom: -1px;
+    left: -1px;
+    border-right: none;
+    border-top: none;
+}
+
+.input-corners .br {
+    bottom: -1px;
+    right: -1px;
+    border-left: none;
+    border-top: none;
+}
+
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    color: rgba(255, 255, 255, 0.3);
+    pointer-events: none;
+}
+
+/* Depth Selector */
+.depth-selector {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.depth-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+}
+
+.option-number {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.option-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    margin-top: 0.25rem;
+}
+
+/* Quick Start */
+.quick-start {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.quick-label {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
+.quick-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Bottom HUD */
+.bottom-hud {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: linear-gradient(0deg, rgba(10, 14, 20, 0.8) 0%, transparent 100%);
+    position: relative;
+    z-index: 10;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.stat-icon {
+    font-size: 1.25rem;
+    color: var(--tactical-cyan);
+    filter: drop-shadow(0 0 5px var(--tactical-cyan-dim));
+}
+
+.stat-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 600;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    transform: skew(-15deg);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .main-title {
+        font-size: 0.8rem;
+    }
+
+    .title-line-1 {
+        font-size: 3rem;
+    }
+
+    .title-line-2 {
+        font-size: 2rem;
+    }
+
+    .value-props {
+        display: none;
+    }
+
+    .bottom-hud {
+        display: none;
+    }
+
+    .hero-section {
+        padding: 1rem;
+    }
+}

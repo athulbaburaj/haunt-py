@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valorant Scout - Team Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        valorant: {
+                            red: '#ff4655',
+                            dark: '#0f1923',
+                            darker: '#0a1118',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a1118 0%, #1a2634 50%, #0f1923 100%);
+        }
+
+        .glow {
+            box-shadow: 0 0 30px rgba(255, 70, 85, 0.3);
+        }
+
+        .card-glow:hover {
+            box-shadow: 0 0 40px rgba(255, 70, 85, 0.4);
+        }
+
+        /* Autocomplete dropdown */
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .autocomplete-item {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.active {
+            background: rgba(255, 70, 85, 0.2);
+            border-color: rgba(255, 70, 85, 0.5);
+        }
+
+        .autocomplete-item .region {
+            font-size: 0.65rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">
+                <span class="text-[#ff4655]">VALORANT</span> SCOUT
+            </h1>
+            <p class="text-gray-400">Generate detailed team scouting reports</p>
+        </div>
+
+        <!-- Main Form Card -->
+        <div
+            class="bg-gradient-to-br from-gray-900/90 to-gray-800/90 backdrop-blur-sm rounded-2xl p-8 border border-gray-700/50 glow card-glow transition-all duration-300">
+            <form id="scoutForm" class="space-y-6">
+                <!-- Team Name Input with Autocomplete -->
+                <div class="relative">
+                    <label for="teamName" class="block text-sm font-medium text-gray-300 mb-2">
+                        Team Name
+                    </label>
+                    <input type="text" id="teamName" name="team_name" placeholder="Start typing team name..."
+                        autocomplete="off" required
+                        class="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#ff4655] focus:border-transparent transition-all duration-200">
+
+                    <!-- Autocomplete Dropdown -->
+                    <div id="autocompleteDropdown"
+                        class="autocomplete-dropdown hidden bg-gray-900/95 backdrop-blur-sm border border-gray-700 rounded-lg mt-1 shadow-xl">
+                        <!-- Items will be populated by JS -->
+                    </div>
+
+                    <!-- Helper text -->
+                    <p class="text-xs text-gray-500 mt-1">
+                        <span id="teamHint">Type to search pro teams (e.g., Sentinels, Fnatic, Paper Rex)</span>
+                    </p>
+                </div>
+
+                <!-- Number of Matches Slider -->
+                <div>
+                    <label for="numMatches" class="block text-sm font-medium text-gray-300 mb-2">
+                        Number of Matches to Analyze
+                    </label>
+                    <div class="flex items-center gap-4">
+                        <input type="range" id="numMatches" name="num_matches" min="1" max="20" value="10"
+                            class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-[#ff4655]">
+                        <span id="matchCount"
+                            class="text-white font-bold text-lg min-w-[2rem] text-center bg-gray-800 px-3 py-1 rounded-lg">10</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>1</span>
+                        <span>20</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn"
+                    class="w-full py-4 px-6 bg-gradient-to-r from-[#ff4655] to-[#ff6b6b] hover:from-[#ff5a67] hover:to-[#ff7a7a] text-white font-bold rounded-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#ff4655] focus:ring-offset-2 focus:ring-offset-gray-900 shadow-lg hover:shadow-[#ff4655]/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        Generate Scouting Report
+                    </span>
+                </button>
+            </form>
+
+            <!-- Status Message -->
+            <div id="statusMessage" class="mt-4 hidden">
+                <div class="p-4 rounded-lg bg-gray-800/50 border border-gray-600">
+                    <p id="statusText" class="text-gray-300 text-sm text-center"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Teams Quick Select -->
+        <div class="mt-6">
+            <p class="text-center text-gray-500 text-xs mb-3">Popular Teams</p>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button type="button"
+                    class="quick-team px-3 py-1 bg-gray-800/50 border border-gray-700 rounded-full text-gray-400 text-xs hover:border-[#ff4655] hover:text-[#ff4655] transition-colors">Sentinels</button>
+                <button type="button"
+                    class="quick-team px-3 py-1 bg-gray-800/50 border border-gray-700 rounded-full text-gray-400 text-xs hover:border-[#ff4655] hover:text-[#ff4655] transition-colors">Fnatic</button>
+                <button type="button"
+                    class="quick-team px-3 py-1 bg-gray-800/50 border border-gray-700 rounded-full text-gray-400 text-xs hover:border-[#ff4655] hover:text-[#ff4655] transition-colors">Paper
+                    Rex</button>
+                <button type="button"
+                    class="quick-team px-3 py-1 bg-gray-800/50 border border-gray-700 rounded-full text-gray-400 text-xs hover:border-[#ff4655] hover:text-[#ff4655] transition-colors">LOUD</button>
+                <button type="button"
+                    class="quick-team px-3 py-1 bg-gray-800/50 border border-gray-700 rounded-full text-gray-400 text-xs hover:border-[#ff4655] hover:text-[#ff4655] transition-colors">DRX</button>
+                <button type="button"
+                    class="quick-team px-3 py-1 bg-gray-800/50 border border-gray-700 rounded-full text-gray-400 text-xs hover:border-[#ff4655] hover:text-[#ff4655] transition-colors">Team
+                    Liquid</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-gray-500 text-sm mt-6">
+            Powered by GRID Esports Data
+        </p>
+    </div>
+
+    <script>
+        // Known pro teams with regions
+        const KNOWN_TEAMS = [
+            // Americas
+            { name: "Sentinels", region: "Americas" },
+            { name: "100 Thieves", region: "Americas" },
+            { name: "Cloud9", region: "Americas" },
+            { name: "NRG", region: "Americas" },
+            { name: "Evil Geniuses", region: "Americas" },
+            { name: "LOUD", region: "Americas" },
+            { name: "FURIA", region: "Americas" },
+            { name: "MIBR", region: "Americas" },
+            { name: "Leviatán", region: "Americas" },
+            { name: "KRU Esports", region: "Americas" },
+            // EMEA
+            { name: "Fnatic", region: "EMEA" },
+            { name: "Team Liquid", region: "EMEA" },
+            { name: "Team Vitality", region: "EMEA" },
+            { name: "Karmine Corp", region: "EMEA" },
+            { name: "NAVI", region: "EMEA" },
+            { name: "Team Heretics", region: "EMEA" },
+            { name: "Giants Gaming", region: "EMEA" },
+            { name: "FUT Esports", region: "EMEA" },
+            { name: "BBL Esports", region: "EMEA" },
+            // Pacific
+            { name: "Paper Rex", region: "Pacific" },
+            { name: "DRX", region: "Pacific" },
+            { name: "T1", region: "Pacific" },
+            { name: "ZETA DIVISION", region: "Pacific" },
+            { name: "DetonatioN FocusMe", region: "Pacific" },
+            { name: "Gen.G", region: "Pacific" },
+            { name: "Team Secret", region: "Pacific" },
+            { name: "Talon Esports", region: "Pacific" },
+            { name: "Global Esports", region: "Pacific" },
+            // China
+            { name: "Edward Gaming", region: "China" },
+            { name: "FunPlus Phoenix", region: "China" },
+            { name: "Bilibili Gaming", region: "China" },
+            { name: "Trace Esports", region: "China" },
+        ];
+
+        const regionColors = {
+            "Americas": "bg-blue-900/50 text-blue-300",
+            "EMEA": "bg-green-900/50 text-green-300",
+            "Pacific": "bg-purple-900/50 text-purple-300",
+            "China": "bg-red-900/50 text-red-300",
+        };
+
+        // Elements
+        const teamInput = document.getElementById('teamName');
+        const dropdown = document.getElementById('autocompleteDropdown');
+        const slider = document.getElementById('numMatches');
+        const matchCount = document.getElementById('matchCount');
+        const form = document.getElementById('scoutForm');
+        const statusMessage = document.getElementById('statusMessage');
+        const statusText = document.getElementById('statusText');
+        const teamHint = document.getElementById('teamHint');
+
+        let activeIndex = -1;
+        let filteredTeams = [];
+
+        // Update slider value display
+        slider.addEventListener('input', function () {
+            matchCount.textContent = this.value;
+        });
+
+        // Team input autocomplete
+        teamInput.addEventListener('input', function () {
+            const query = this.value.toLowerCase().trim();
+
+            if (query.length < 1) {
+                hideDropdown();
+                return;
+            }
+
+            // Filter teams
+            filteredTeams = KNOWN_TEAMS.filter(team =>
+                team.name.toLowerCase().includes(query)
+            ).slice(0, 8);
+
+            if (filteredTeams.length === 0) {
+                // Show "custom team" option
+                dropdown.innerHTML = `
+                    <div class="autocomplete-item p-3 text-gray-400 text-sm">
+                        <span class="text-gray-500">No matching team found.</span><br>
+                        <span class="text-[#ff4655]">Press Enter to search for "${this.value}"</span>
+                    </div>
+                `;
+                dropdown.classList.remove('hidden');
+            } else {
+                renderDropdown();
+            }
+
+            activeIndex = -1;
+        });
+
+        function renderDropdown() {
+            dropdown.innerHTML = filteredTeams.map((team, index) => `
+                <div class="autocomplete-item p-3 border-b border-gray-800 last:border-0 flex items-center justify-between ${index === activeIndex ? 'active' : ''}"
+                     data-index="${index}">
+                    <span class="text-white">${highlightMatch(team.name, teamInput.value)}</span>
+                    <span class="region ${regionColors[team.region] || 'bg-gray-700 text-gray-400'}">${team.region}</span>
+                </div>
+            `).join('');
+
+            dropdown.classList.remove('hidden');
+
+            // Add click handlers
+            dropdown.querySelectorAll('.autocomplete-item').forEach(item => {
+                item.addEventListener('click', function () {
+                    const index = parseInt(this.dataset.index);
+                    if (filteredTeams[index]) {
+                        selectTeam(filteredTeams[index].name);
+                    }
+                });
+            });
+        }
+
+        function highlightMatch(text, query) {
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="text-[#ff4655] font-semibold">$1</span>');
+        }
+
+        function selectTeam(name) {
+            teamInput.value = name;
+            hideDropdown();
+            teamHint.innerHTML = `<span class="text-green-400">✓ ${name} selected</span>`;
+        }
+
+        function hideDropdown() {
+            dropdown.classList.add('hidden');
+            activeIndex = -1;
+        }
+
+        // Keyboard navigation
+        teamInput.addEventListener('keydown', function (e) {
+            if (dropdown.classList.contains('hidden')) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIndex = Math.min(activeIndex + 1, filteredTeams.length - 1);
+                renderDropdown();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIndex = Math.max(activeIndex - 1, 0);
+                renderDropdown();
+            } else if (e.key === 'Enter' && activeIndex >= 0) {
+                e.preventDefault();
+                selectTeam(filteredTeams[activeIndex].name);
+            } else if (e.key === 'Escape') {
+                hideDropdown();
+            }
+        });
+
+        // Hide dropdown on blur (with delay for click)
+        teamInput.addEventListener('blur', function () {
+            setTimeout(hideDropdown, 200);
+        });
+
+        // Quick team buttons
+        document.querySelectorAll('.quick-team').forEach(btn => {
+            btn.addEventListener('click', function () {
+                selectTeam(this.textContent);
+            });
+        });
+
+        // Form submission
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const teamName = teamInput.value.trim();
+            const numMatches = parseInt(slider.value);
+
+            if (!teamName) {
+                statusMessage.classList.remove('hidden');
+                statusText.textContent = 'Please enter a team name';
+                statusText.className = 'text-red-400 text-sm text-center';
+                return;
+            }
+
+            // Show loading state
+            statusMessage.classList.remove('hidden');
+            statusText.textContent = `Redirecting to report...`;
+            statusText.className = 'text-gray-300 text-sm text-center';
+
+            // Redirect to report page
+            window.location.href = `/report?team=${encodeURIComponent(teamName)}&matches=${numMatches}`;
+        });
+    </script>
+</body>
+
+</html>
